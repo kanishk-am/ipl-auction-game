@@ -1,0 +1,102 @@
+[
+  {
+    "id": "csk",
+    "name": "Chennai Super Kings",
+    "shortCode": "CSK",
+    "primaryColor": "#facc15",
+    "secondaryColor": "#ca8a04",
+    "textColor": "#1c1917",
+    "emblem": "crown",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2b/Chennai_Super_Kings_Logo.svg/330px-Chennai_Super_Kings_Logo.svg.png"
+  },
+  {
+    "id": "mi",
+    "name": "Mumbai Indians",
+    "shortCode": "MI",
+    "primaryColor": "#0284c7",
+    "secondaryColor": "#1d4ed8",
+    "textColor": "#ffffff",
+    "emblem": "wave",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/330px-Mumbai_Indians_Logo.svg.png"
+  },
+  {
+    "id": "rcb",
+    "name": "Royal Challengers Bengaluru",
+    "shortCode": "RCB",
+    "primaryColor": "#dc2626",
+    "secondaryColor": "#7f1d1d",
+    "textColor": "#ffffff",
+    "emblem": "shield",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d4/Royal_Challengers_Bengaluru_Logo.svg/330px-Royal_Challengers_Bengaluru_Logo.svg.png"
+  },
+  {
+    "id": "kkr",
+    "name": "Kolkata Knight Riders",
+    "shortCode": "KKR",
+    "primaryColor": "#7c3aed",
+    "secondaryColor": "#4c1d95",
+    "textColor": "#ffffff",
+    "emblem": "star",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/4c/Kolkata_Knight_Riders_Logo.svg/330px-Kolkata_Knight_Riders_Logo.svg.png"
+  },
+  {
+    "id": "srh",
+    "name": "Sunrisers Hyderabad",
+    "shortCode": "SRH",
+    "primaryColor": "#f97316",
+    "secondaryColor": "#c2410c",
+    "textColor": "#1c0a02",
+    "emblem": "wing",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/330px-Sunrisers_Hyderabad_Logo.svg.png"
+  },
+  {
+    "id": "rr",
+    "name": "Rajasthan Royals",
+    "shortCode": "RR",
+    "primaryColor": "#ec4899",
+    "secondaryColor": "#9d174d",
+    "textColor": "#ffffff",
+    "emblem": "diamond",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5c/This_is_the_logo_for_Rajasthan_Royals%2C_a_cricket_team_playing_in_the_Indian_Premier_League_%28IPL%29.svg/330px-This_is_the_logo_for_Rajasthan_Royals%2C_a_cricket_team_playing_in_the_Indian_Premier_League_%28IPL%29.svg.png"
+  },
+  {
+    "id": "dc",
+    "name": "Delhi Capitals",
+    "shortCode": "DC",
+    "primaryColor": "#2563eb",
+    "secondaryColor": "#1e3a8a",
+    "textColor": "#ffffff",
+    "emblem": "bolt",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2f/Delhi_Capitals.svg/330px-Delhi_Capitals.svg.png"
+  },
+  {
+    "id": "pbks",
+    "name": "Punjab Kings",
+    "shortCode": "PBKS",
+    "primaryColor": "#ef4444",
+    "secondaryColor": "#991b1b",
+    "textColor": "#ffffff",
+    "emblem": "peak",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d4/Punjab_Kings_Logo.svg/330px-Punjab_Kings_Logo.svg.png"
+  },
+  {
+    "id": "gt",
+    "name": "Gujarat Titans",
+    "shortCode": "GT",
+    "primaryColor": "#0ea5e9",
+    "secondaryColor": "#0f172a",
+    "textColor": "#ffffff",
+    "emblem": "shield",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/09/Gujarat_Titans_Logo.svg/330px-Gujarat_Titans_Logo.svg.png"
+  },
+  {
+    "id": "lsg",
+    "name": "Lucknow Super Giants",
+    "shortCode": "LSG",
+    "primaryColor": "#10b981",
+    "secondaryColor": "#065f46",
+    "textColor": "#021811",
+    "emblem": "wing",
+    "logoUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/34/Lucknow_Super_Giants_Logo.svg/330px-Lucknow_Super_Giants_Logo.svg.png"
+  }
+]
