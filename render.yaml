@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kanishk-auction-arena
+    name: iplauctiongame
     runtime: node
     plan: free
     region: singapore
