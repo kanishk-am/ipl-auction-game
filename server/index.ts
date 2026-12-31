@@ -405,6 +405,16 @@ io.on('connection', (socket) => {
     }, cb),
   );
 
+  socket.on('room:leave', () =>
+    safeHandler(() => {
+      const session = getSession(socket);
+      if (!session) return;
+      socketSessions.delete(socket.id);
+      socket.leave(session.roomCode);
+      engine.leaveRoom(session.roomCode, session.participantId);
+    }),
+  );
+
   socket.on('lobby:importPlayers', (raw, cb) =>
     safeHandler(() => {
       const session = getSession(socket);

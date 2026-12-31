@@ -440,6 +440,35 @@ export class AuctionEngine {
     this.emit(room);
   }
 
+  leaveRoom(code: string, participantId: string): void {
+    const room = this.store.get(code);
+    if (!room || room.phase !== 'lobby') return;
+    const leaver = room.participants.get(participantId);
+    if (!leaver) return;
+    if (leaver.disconnectTimer) clearTimeout(leaver.disconnectTimer);
+
+    const team = room.teams.find((t) => t.ownerId === leaver.id);
+    if (team) {
+      team.ownerId = null;
+      team.ownerNickname = null;
+      team.active = false;
+    }
+    room.participants.delete(participantId);
+
+    const remaining = [...room.participants.values()];
+    if (remaining.length === 0) {
+      this.destroyRoom(room.code);
+      return;
+    }
+    if (leaver.isHost) {
+      const nextHost = remaining.find((p) => p.connected) ?? remaining[0];
+      nextHost.isHost = true;
+    }
+    this.pushActivity(room, { type: 'leave', message: `${leaver.nickname} left the room.` });
+    this.scheduleEmptyRoomCleanup(room);
+    this.emit(room);
+  }
+
   selectTeam(code: string, participantId: string, teamId: string, requestId: string): ActionAck {
     const room = this.store.get(code);
     if (!room) return { ok: false, error: 'Room not found.' };

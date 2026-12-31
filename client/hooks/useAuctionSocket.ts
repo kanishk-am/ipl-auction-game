@@ -208,6 +208,7 @@ export function useAuctionSocket() {
   }, [emitWithAck, applySnapshot, showToast]);
 
   const leaveRoomLocal = useCallback(() => {
+    socketRef.current?.emit('room:leave');
     saveSession(null);
     setSavedSession(null);
     setSnapshot(null);
