@@ -43,7 +43,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 // Frontend hosted elsewhere (e.g. Netlify), without trailing slash
 const CLIENT_ORIGIN = (process.env.CLIENT_ORIGIN || '').replace(/\/+$/, '');
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || '').trim();
-const ADSENSE_PUBLISHER_ID = (process.env.ADSENSE_PUBLISHER_ID || '').trim();
+const ADSENSE_PUBLISHER_ID = (process.env.ADSENSE_PUBLISHER_ID || 'ca-pub-1478791140099914').trim();
 const ADSENSE_SLOT_HOME = (process.env.ADSENSE_SLOT_HOME || '').trim();
 const ADSENSE_SLOT_HOWTO = (process.env.ADSENSE_SLOT_HOWTO || '').trim();
 const ADSENSE_SLOT_RESULTS = (process.env.ADSENSE_SLOT_RESULTS || '').trim();
