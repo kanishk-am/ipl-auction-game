@@ -53,9 +53,9 @@ test.describe('Kanishk Auction Arena E2E', () => {
     await expect(guestPage.getByTestId('lobby-room-code')).toHaveText(roomCode);
 
     // 3. Both pick teams (host takes first team, guest cannot pick it)
-    await hostPage.getByRole('button', { name: /Chennai Super Kings/i }).click();
-    await expect(guestPage.getByRole('button', { name: /Chennai Super Kings/i })).toBeDisabled();
-    await guestPage.getByRole('button', { name: /Mumbai Indians/i }).click();
+    await hostPage.getByRole('button', { name: /Chennai Cyclones/i }).click();
+    await expect(guestPage.getByRole('button', { name: /Chennai Cyclones/i })).toBeDisabled();
+    await guestPage.getByRole('button', { name: /Mumbai Mariners/i }).click();
 
     // 4. Start auction
     await hostPage.getByRole('button', { name: 'Start Auction' }).click();
@@ -101,7 +101,7 @@ test.describe('Kanishk Auction Arena E2E', () => {
     await page.getByRole('switch').click(); // enable CPU teams
     await page.getByRole('button', { name: 'Create Room' }).click();
 
-    await page.getByRole('button', { name: /Chennai Super Kings/i }).click();
+    await page.getByRole('button', { name: /Chennai Cyclones/i }).click();
     await page.getByRole('button', { name: 'Start Auction' }).click();
 
     const bidBtn = page.getByRole('button', { name: /^Bid / });
