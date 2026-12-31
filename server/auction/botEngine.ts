@@ -43,11 +43,11 @@ export function computeBotMaxPrice(
   }
   const r = Math.max(55, rating);
   let targetLakhs: number;
-  if (r >= 93) targetLakhs = 1450 + (r - 93) * 240; // 14.5 - 21.7 Cr
-  else if (r >= 90) targetLakhs = 950 + (r - 90) * 165; // 9.5 - 14.4 Cr
-  else if (r >= 85) targetLakhs = 450 + (r - 85) * 100; // 4.5 - 9.5 Cr
-  else if (r >= 80) targetLakhs = 200 + (r - 80) * 50; // 2.0 - 4.5 Cr
-  else if (r >= 75) targetLakhs = 75 + (r - 75) * 25; // 75 L - 2.0 Cr
+  if (r >= 93) targetLakhs = 1500 + (r - 93) * 130; // 15 - 19 Cr
+  else if (r >= 90) targetLakhs = 1100 + (r - 90) * 130; // 11 - 15 Cr
+  else if (r >= 85) targetLakhs = 500 + (r - 85) * 120; // 5 - 11 Cr
+  else if (r >= 80) targetLakhs = 200 + (r - 80) * 60; // 2 - 5 Cr
+  else if (r >= 75) targetLakhs = 75 + (r - 75) * 25; // 75 L - 2 Cr
   else targetLakhs = Math.max(player.basePrice, 20 + (r - 55) * 4);
 
   // 2. Analyze current squad composition in cricket terms
@@ -168,19 +168,24 @@ export function computeBotMaxPrice(
   // 5. Purse pacing across remaining minimum slots
   const slotsNeeded = Math.max(1, settings.minSquadSize - team.squad.length);
   const avgPerSlot = team.purseRemainingLakhs / slotsNeeded;
-  const purseScale = Math.max(0.5, Math.min(1.45, avgPerSlot / 650));
+  const purseScale = Math.max(0.5, Math.min(1.1, avgPerSlot / 650));
 
   // 6. Difficulty calibration & natural randomness
-  const diffMult = difficulty === 'easy' ? 0.72 : difficulty === 'hard' ? 1.14 : 0.98;
+  const diffMult = difficulty === 'easy' ? 0.8 : difficulty === 'hard' ? 1.03 : 0.97;
   const noise =
     difficulty === 'easy'
-      ? 0.68 + randomFn() * 0.6 // wide variance
+      ? 0.7 + randomFn() * 0.5 // wide variance
       : difficulty === 'hard'
-        ? 0.94 + randomFn() * 0.14 // sharp & consistent
-        : 0.84 + randomFn() * 0.32;
+        ? 0.95 + randomFn() * 0.1 // sharp & consistent
+        : 0.88 + randomFn() * 0.22;
 
-  const rawMax = Math.round((targetLakhs * Math.max(0.42, needMult) * purseScale * diffMult * noise) / 10) * 10;
-  return Math.min(maxSpend, Math.max(0, rawMax));
+  // Team need nudges the price; stacked bonuses must not double it.
+  const needFactor = Math.max(0.5, Math.min(1.25, 1 + (needMult - 1) * 0.4));
+  // No bot spends more than 22% of the full purse on one player (26 Cr of 120 Cr).
+  const starCap = settings.purseCr * 100 * 0.22;
+
+  const rawMax = Math.round((targetLakhs * needFactor * purseScale * diffMult * noise) / 10) * 10;
+  return Math.min(maxSpend, starCap, Math.max(0, rawMax));
 }
 
 export function shouldBotBidNow(
