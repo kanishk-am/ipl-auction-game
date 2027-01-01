@@ -34,6 +34,7 @@ import type {
   ActivityEvent,
   ChatMessage,
   LineupState,
+  LotState,
   Player,
   PublicRoomState,
   PublicTeamState,
@@ -1086,6 +1087,10 @@ export class AuctionEngine {
 
     const player = room.playersById[lot.playerId];
     const label = auctionSetLabel(player);
+    lot.leadingTeamId = null;
+    lot.currentBidLakhs = 0;
+    const buyer = scope === 'set' ? this.pickSkipBuyer(room, lot, player) : null;
+    if (buyer) this.recordSale(room, lot, buyer);
     if (scope === 'set') {
       const main = lot.round === 'main';
       const queue = main ? room.orderedQueue : room.acceleratedQueue;
@@ -1100,19 +1105,30 @@ export class AuctionEngine {
       queue.splice(index, queue.length - index, ...skipped, ...remaining);
       if (main) {
         room.queueIndex += skipped.length;
-        room.unsoldPlayerIds.push(...skipped);
       } else {
         room.acceleratedIndex += skipped.length;
       }
       room.completedLots += skipped.length;
-      room.lotCounter += skipped.length;
+      for (const id of skipped) {
+        const next = room.playersById[id];
+        const nextLot = { ...lot, playerId: id, lotNumber: ++room.lotCounter,
+          basePriceLakhs: next.basePrice, currentBidLakhs: 0, leadingTeamId: null };
+        const nextBuyer = this.pickSkipBuyer(room, nextLot, next);
+        if (nextBuyer) this.recordSale(room, nextLot, nextBuyer);
+        else {
+          if (main) room.unsoldPlayerIds.push(id);
+          this.pushActivity(room, { type: 'unsold', message: `UNSOLD: ${next.name}.`, playerId: id });
+        }
+      }
     }
     this.pushActivity(room, {
       type: 'round',
       message: `Skip vote passed: ${scope === 'set' ? label : player.name} (${votes.length} votes).`,
     });
-    // Existing bids retain the normal sale and RTM decision path.
-    this.resolveCurrentLot(room);
+    if (buyer) {
+      if (room.timers.voiceLead) clearTimeout(room.timers.voiceLead);
+      this.finalizeSoldLot(room, buyer, true);
+    } else this.resolveCurrentLot(room);
     return { ok: true };
   }
 
@@ -1194,18 +1210,25 @@ export class AuctionEngine {
     this.emit(room);
   }
 
-  private finalizeSoldLot(room: RoomRecord, winner: PublicTeamState): void {
-    const lot = room.currentLot;
-    if (!lot) return;
-    this.clearBotTimers(room);
-    if (room.timers.lotEnd) {
-      clearTimeout(room.timers.lotEnd);
-      room.timers.lotEnd = undefined;
+  private pickSkipBuyer(room: RoomRecord, lot: LotState, player: Player): PublicTeamState | null {
+    if (!room.settings.botsEnabled) return null;
+    let bestPrice = 0;
+    let winner: PublicTeamState | null = null;
+    for (const team of room.teams) {
+      if (!team.active || !team.isBot || Math.random() >= 0.5) continue;
+      const price = computeBotMaxPrice(team, player, room.playersById, room.settings,
+        room.lowestBasePriceLakhs, room.settings.botDifficulty);
+      if (price <= bestPrice || !evaluateBidEligibility(team, lot, player, room.settings,
+        room.lowestBasePriceLakhs, price).allowed) continue;
+      bestPrice = price;
+      winner = team;
     }
+    lot.currentBidLakhs = bestPrice;
+    return winner;
+  }
 
+  private recordSale(room: RoomRecord, lot: LotState, winner: PublicTeamState): void {
     const player = room.playersById[lot.playerId];
-    const now = Date.now();
-    room.completedLots += 1;
 
     winner.purseRemainingLakhs -= lot.currentBidLakhs;
     winner.squad.push({
@@ -1222,9 +1245,6 @@ export class AuctionEngine {
     lineup.version += 1;
     room.lineupsByTeamId.set(winner.id, lineup);
 
-    lot.leadingTeamId = winner.id;
-    lot.status = 'sold';
-    lot.resultEndsAt = now + SALE_ANIMATION_MS;
     this.pushActivity(room, {
       type: 'sold',
       message: lot.rtmUsedByTeamId
@@ -1234,6 +1254,21 @@ export class AuctionEngine {
       playerId: lot.playerId,
       amountLakhs: lot.currentBidLakhs,
     });
+  }
+
+  private finalizeSoldLot(room: RoomRecord, winner: PublicTeamState, saleRecorded = false): void {
+    const lot = room.currentLot;
+    if (!lot) return;
+    this.clearBotTimers(room);
+    if (room.timers.lotEnd) {
+      clearTimeout(room.timers.lotEnd);
+      room.timers.lotEnd = undefined;
+    }
+    if (!saleRecorded) this.recordSale(room, lot, winner);
+    room.completedLots += 1;
+    lot.leadingTeamId = winner.id;
+    lot.status = 'sold';
+    lot.resultEndsAt = Date.now() + SALE_ANIMATION_MS;
 
     room.phase = 'lot_result';
     const nextRound = lot.round;
