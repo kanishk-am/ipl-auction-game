@@ -52,7 +52,8 @@ export function TermsPage({ onBack, onNavigate }: TermsPageProps) {
         <section className="space-y-2">
           <h2 className="font-display text-2xl font-bold uppercase text-white">3. Intellectual Property &amp; Takedowns</h2>
           <p>
-            Team emblems in this app are original geometric SVG shapes. Player portraits are either generated national-jersey SVG avatars or sourced from Wikimedia Commons under their respective public licenses. If you are a rights holder and believe any content should be removed or updated, please{' '}
+            The team badge artwork was made for this app. Team codes and colours, player names and likenesses, and any logos or trademarks visible in images refer to real teams, people and companies and belong to their respective owners. This fan-made game is not affiliated with, sponsored or endorsed by any of them.{' '}
+            If you are a rights holder and believe any content should be removed or updated, please{' '}
             {onNavigate ? (
               <button
                 type="button"

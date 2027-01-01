@@ -30,6 +30,11 @@ export function useAdConsent(adsEnabled: boolean) {
       localStorage.setItem(CONSENT_KEY, next);
     } catch {
       // ignore
+      return;
+    }
+    // A script that already loaded can only be removed by reloading the page.
+    if (next === 'declined' && document.getElementById('adsense-lib-script')) {
+      window.location.reload();
     }
   }, []);
 
