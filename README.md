@@ -1,6 +1,12 @@
-# Kanishk Auction Arena
+# IPL Auction Game
 
-A free, real-time multiplayer cricket player auction game that friends can play together from phones or laptops — no sign-up required.
+**Play live:** https://iplauctiongame-iref.onrender.com
+
+A real-time multiplayer cricket auction game. Create a room, share the code, bid with friends (or CPU teams), pick your Playing XI and see who wins. No sign-up needed.
+
+**Features:** live bidding, RTM and retention, CPU teams (Easy / Medium / Hard), custom player import, chat, Playing XI builder, scoring.
+
+**Tech stack:** React, TypeScript, Vite, Tailwind CSS, Node.js, Express, Socket.IO, Zod, Vitest, Playwright. Hosted on Render.
 
 Made by **Kanishk** · [LinkedIn](https://linkedin.com/in/kanishk-a-m)
 
@@ -56,48 +62,32 @@ npm run test:e2e  # Playwright end-to-end tests (requires npm run build first)
 
 In version 1, rooms are stored in **server memory** behind the `RoomStore` interface (`server/rooms/store.ts`). This keeps hosting free and simple, which means **active rooms are lost if the server restarts**.
 
-## 7. Push to GitHub
+## 7. Deploy on Render
 
-```bash
-git init
-git add .
-git commit -m "Initial commit: Kanishk Auction Arena"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/kanishk-auction-arena.git
-git push -u origin main
-```
+1. Push the code to GitHub.
+2. In Render, choose **New → Blueprint** and connect the repository (`render.yaml` has the settings).
+3. Set `PUBLIC_URL` and `CONTACT_EMAIL` in the service's Environment page.
 
-## 8. Deploy for free on Render
+The free plan sleeps after about 15 minutes without traffic.
 
-1. Sign up on [Render](https://render.com) (free web service supports long-running Node + WebSockets).
-2. Click **New → Web Service** and connect your GitHub repository.
-3. Render automatically detects `render.yaml`, or use:
-   - **Build Command:** `npm install && npm run build`
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/health`
-4. Set environment variable `PUBLIC_URL` to your Render URL (for example `https://kanishk-auction-arena.onrender.com`). This is used for canonical and share meta tags.
-5. Click **Deploy**.
-
-> **Free plan note:** Render's free web service sleeps after ~15 minutes of inactivity and wakes up automatically on the next visit (taking ~30–50 seconds on the first request). Do **not** deploy to short serverless-only hosts because real-time auction timers need a running Node process.
-
-## 9. How to rename the game
+## 8. How to rename the game
 
 Open `shared/constants.ts` and edit one line:
 
 ```ts
-export const APP_NAME = 'Kanishk Auction Arena';
+export const APP_NAME = 'IPL Auction game';
 ```
 
 Every page title, header, share message, and server-injected meta tag reads from `APP_NAME`.
 
-## 10. How to replace the player list
+## 9. How to replace the player list
 
 You have two options:
 
 1. **Per room (no coding):** In the Lobby, the host can click **Import Custom Players**, download the sample CSV/JSON, fill it in, preview validation results, and upload it for that room only.
 2. **Default for everyone:** Replace `data/players.json` (must have at least 30 valid players with unique `id` values). The server validates the file at startup and stops with a clear error if anything is invalid.
 
-## 11. Fixing common errors
+## 10. Fixing common errors
 
 - **Port already in use:** Set a different port, e.g. `PORT=3001 npm start`.
 - **"Invalid players.json":** Make sure every player has a unique `id`, ratings between `1` and `99`, and `basePrice` in whole lakhs (e.g. `200` for 2 Cr).
