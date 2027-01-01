@@ -1089,7 +1089,7 @@ export class AuctionEngine {
     const label = auctionSetLabel(player);
     lot.leadingTeamId = null;
     lot.currentBidLakhs = 0;
-    const buyer = scope === 'set' ? this.pickSkipBuyer(room, lot, player) : null;
+    const buyer = this.pickSkipBuyer(room, lot, player, scope);
     if (buyer) this.recordSale(room, lot, buyer);
     if (scope === 'set') {
       const main = lot.round === 'main';
@@ -1113,7 +1113,7 @@ export class AuctionEngine {
         const next = room.playersById[id];
         const nextLot = { ...lot, playerId: id, lotNumber: ++room.lotCounter,
           basePriceLakhs: next.basePrice, currentBidLakhs: 0, leadingTeamId: null };
-        const nextBuyer = this.pickSkipBuyer(room, nextLot, next);
+        const nextBuyer = this.pickSkipBuyer(room, nextLot, next, scope);
         if (nextBuyer) this.recordSale(room, nextLot, nextBuyer);
         else {
           if (main) room.unsoldPlayerIds.push(id);
@@ -1210,14 +1210,17 @@ export class AuctionEngine {
     this.emit(room);
   }
 
-  private pickSkipBuyer(room: RoomRecord, lot: LotState, player: Player): PublicTeamState | null {
+  private pickSkipBuyer(room: RoomRecord, lot: LotState, player: Player, scope: 'player' | 'set'): PublicTeamState | null {
     if (!room.settings.botsEnabled) return null;
+    const saleChance = scope === 'player' ? 0.20 : 0.35;
+    if (player.set !== 'marquee' && Math.random() >= saleChance) return null;
     let bestPrice = 0;
     let winner: PublicTeamState | null = null;
     for (const team of room.teams) {
-      if (!team.active || !team.isBot || Math.random() >= 0.5) continue;
-      const price = computeBotMaxPrice(team, player, room.playersById, room.settings,
+      if (!team.active || !team.isBot) continue;
+      const valuation = computeBotMaxPrice(team, player, room.playersById, room.settings,
         room.lowestBasePriceLakhs, room.settings.botDifficulty);
+      const price = Math.max(player.basePrice, valuation);
       if (price <= bestPrice || !evaluateBidEligibility(team, lot, player, room.settings,
         room.lowestBasePriceLakhs, price).allowed) continue;
       bestPrice = price;
