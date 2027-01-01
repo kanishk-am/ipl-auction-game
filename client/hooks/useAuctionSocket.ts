@@ -8,6 +8,7 @@ export interface SavedSession {
   code: string;
   token: string;
   nickname: string;
+  leftAuction?: boolean;
 }
 
 export function loadSavedSession(): SavedSession | null {
@@ -19,6 +20,7 @@ export function loadSavedSession(): SavedSession | null {
       return {
         code: String(parsed.code),
         token: String(parsed.token),
+        leftAuction: parsed.leftAuction === true,
         nickname: String(parsed.nickname ?? ''),
       };
     }
@@ -92,7 +94,7 @@ export function useAuctionSocket() {
       setReconnecting(false);
 
       const active = loadSavedSession();
-      if (active) {
+      if (active && !active.leftAuction) {
         socket.emit('room:reconnect', { code: active.code, token: active.token }, (res: ActionAck<{ snapshot?: RoomSnapshotPayload }>) => {
           if (res?.ok && res.data?.snapshot) {
             versionRef.current = 0;
@@ -108,7 +110,7 @@ export function useAuctionSocket() {
 
     socket.on('disconnect', () => {
       setConnected(false);
-      if (loadSavedSession()) {
+      if (loadSavedSession() && !loadSavedSession()?.leftAuction) {
         setReconnecting(true);
       }
     });
@@ -197,15 +199,44 @@ export function useAuctionSocket() {
       token: active.token,
     });
     if (res.ok && res.data?.snapshot) {
+      const session = { ...active, leftAuction: false };
+      saveSession(session);
+      setSavedSession(session);
       versionRef.current = 0;
       applySnapshot(res.data.snapshot);
     } else {
-      saveSession(null);
-      setSavedSession(null);
+      if (['ROOM_NOT_FOUND', 'SESSION_NOT_FOUND', 'KICKED'].includes(res.code ?? '')) {
+        saveSession(null);
+        setSavedSession(null);
+      }
       showToast(res.error ?? 'Could not rejoin room.', 'error');
     }
     return res;
   }, [emitWithAck, applySnapshot, showToast]);
+
+  const leaveAuction = () => {
+    const active = loadSavedSession();
+    if (!active) return;
+    const session = { ...active, leftAuction: true };
+    saveSession(session);
+    setSavedSession(session);
+    socketRef.current?.disconnect();
+    setSnapshot(null);
+    versionRef.current = 0;
+    setReconnecting(false);
+    socketRef.current?.connect();
+  };
+
+  const updateRoomSettings = async (nickname: string, settings: RoomSettings) => {
+    const res = await emitWithAck('lobby:updateSettings', { nickname, settings });
+    const active = loadSavedSession();
+    if (res.ok && active) {
+      const session = { ...active, nickname };
+      saveSession(session);
+      setSavedSession(session);
+    }
+    return res;
+  };
 
   const leaveRoomLocal = useCallback(() => {
     socketRef.current?.emit('room:leave');
@@ -379,6 +410,8 @@ export function useAuctionSocket() {
     joinRoom,
     rejoinSavedRoom,
     leaveRoomLocal,
+    leaveAuction,
+    updateRoomSettings,
     selectTeam,
     kickParticipant,
     importPlayers,

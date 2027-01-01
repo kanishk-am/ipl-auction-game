@@ -13,13 +13,14 @@ import { validateSettingsFeasibility } from '../../shared/rules.js';
 import type { BotDifficulty, RoomSettings } from '../../shared/types.js';
 
 interface CreateRoomPageProps {
+  initial?: { nickname: string; settings: RoomSettings; playerCount: number; teamCount: number };
   onBack: () => void;
   onSubmit: (nickname: string, settings: RoomSettings) => Promise<{ ok: boolean; error?: string }>;
 }
 
-export function CreateRoomPage({ onBack, onSubmit }: CreateRoomPageProps) {
-  const [nickname, setNickname] = useState('');
-  const [settings, setSettings] = useState<RoomSettings>({ ...DEFAULT_ROOM_SETTINGS });
+export function CreateRoomPage({ onBack, onSubmit, initial }: CreateRoomPageProps) {
+  const [nickname, setNickname] = useState(initial?.nickname ?? '');
+  const [settings, setSettings] = useState<RoomSettings>({ ...(initial?.settings ?? DEFAULT_ROOM_SETTINGS) });
   const [totalAvailablePlayers, setTotalAvailablePlayers] = useState(249);
   const [totalTeams, setTotalTeams] = useState(10);
   const [submitting, setSubmitting] = useState(false);
@@ -35,8 +36,8 @@ export function CreateRoomPage({ onBack, onSubmit }: CreateRoomPageProps) {
       .catch(() => {});
   }, []);
 
-  const poolCount = totalAvailablePlayers;
-  const expectedTeams = settings.botsEnabled ? totalTeams : 2;
+  const poolCount = initial?.playerCount ?? totalAvailablePlayers;
+  const expectedTeams = settings.botsEnabled ? totalTeams : initial?.teamCount ?? 2;
   const feasibilityError = validateSettingsFeasibility(settings, poolCount, expectedTeams);
   const canCreate = !feasibilityError && !submitting;
 
@@ -72,7 +73,7 @@ export function CreateRoomPage({ onBack, onSubmit }: CreateRoomPageProps) {
       <div className="rounded-3xl border border-slate-800 bg-[#0f1f36]/95 p-5 shadow-2xl backdrop-blur sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
-            Create Auction Room
+            {initial ? 'Edit Room Details' : 'Create Auction Room'}
           </h1>
           <span className="inline-flex items-center gap-1 rounded-full border border-lime-400/40 bg-lime-400/10 px-2.5 py-1 text-[11px] font-bold text-lime-300">
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -319,7 +320,7 @@ export function CreateRoomPage({ onBack, onSubmit }: CreateRoomPageProps) {
             disabled={!canCreate}
             className="min-h-[54px] w-full rounded-2xl bg-lime-400 px-6 text-lg font-extrabold text-slate-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
           >
-            {submitting ? 'Creating Room…' : feasibilityError ? 'Fix Settings Above to Continue' : 'Create Room'}
+            {submitting ? (initial ? 'Saving…' : 'Creating Room…') : feasibilityError ? 'Fix Settings Above to Continue' : initial ? 'Save Changes' : 'Create Room'}
           </button>
         </form>
       </div>

@@ -405,6 +405,15 @@ io.on('connection', (socket) => {
     }, cb),
   );
 
+  socket.on('lobby:updateSettings', (raw, cb) =>
+    safeHandler(() => {
+      const session = getSession(socket);
+      const parsed = createRoomPayloadSchema.safeParse(raw);
+      if (!session || !parsed.success) return safeAck(cb, { ok: false, error: 'Invalid room settings.' });
+      safeAck(cb, engine.updateLobbySettings(session.roomCode, session.participantId, parsed.data.nickname, parsed.data.settings));
+    }, cb),
+  );
+
   socket.on('room:leave', () =>
     safeHandler(() => {
       const session = getSession(socket);

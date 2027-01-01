@@ -20,8 +20,9 @@ import {
   type ImportParseResult,
 } from '../../shared/playerImport.js';
 import { formatMoney } from '../../shared/rules.js';
-import type { Player, PrivateUserState, PublicRoomState } from '../../shared/types.js';
+import type { Player, PrivateUserState, RoomSettings, PublicRoomState } from '../../shared/types.js';
 import { PlayerAvatar } from '../components/PlayerAvatar.js';
+import { CreateRoomPage } from './CreateRoomPage.js';
 import { TeamEmblem } from '../components/TeamEmblem.js';
 
 interface LobbyPageProps {
@@ -34,6 +35,7 @@ interface LobbyPageProps {
   onTestVoice: () => void;
   onImportPlayers: (players: Player[]) => Promise<{ ok: boolean; error?: string }>;
   onToggleRetention: (playerId: string) => void;
+  onEdit: (nickname: string, settings: RoomSettings) => Promise<{ ok: boolean; error?: string }>;
   onLeave: () => void;
 }
 
@@ -47,8 +49,10 @@ export function LobbyPage({
   onTestVoice,
   onImportPlayers,
   onToggleRetention,
+  onEdit,
   onLeave,
 }: LobbyPageProps) {
+  const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [importPreview, setImportPreview] = useState<ImportParseResult | null>(null);
@@ -126,6 +130,14 @@ export function LobbyPage({
     }
   };
 
+  if (editing && meParticipant?.isHost) return <CreateRoomPage
+    initial={{ nickname: meParticipant.nickname, settings: room.settings, playerCount: Object.keys(room.playersById).length, teamCount: Math.max(2, claimedCount) }}
+    onBack={() => setEditing(false)} onSubmit={async (nickname, settings) => {
+      const result = await onEdit(nickname, settings);
+      if (result.ok) setEditing(false);
+      return result;
+    }} />;
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-5">
       {/* Room Code Banner */}
@@ -154,6 +166,7 @@ export function LobbyPage({
             <Share2 className="h-4 w-4" />
             Share on WhatsApp
           </button>
+          {isHost && <button type="button" className="rounded-xl border border-sky-500/50 px-4 py-2 text-sky-200" onClick={() => setEditing(true)}>Edit Room Details</button>}
           {voiceSupported && (
             <button
               type="button"

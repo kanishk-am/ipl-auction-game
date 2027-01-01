@@ -579,6 +579,37 @@ export class AuctionEngine {
     return { ok: true, data: { count: players.length } };
   }
 
+  updateLobbySettings(code: string, participantId: string, nickname: string, settings: RoomSettings): ActionAck {
+    const room = this.store.get(code);
+    const host = room?.participants.get(participantId);
+    if (!room || room.phase !== 'lobby' || !host?.isHost) {
+      return { ok: false, error: 'Only the host can edit settings before the auction starts.' };
+    }
+    if ([...room.participants.values()].some(p => p.id !== participantId && p.nickname.toLowerCase() === nickname.toLowerCase())) {
+      return { ok: false, error: 'That nickname is already taken.' };
+    }
+    const teams = settings.botsEnabled ? room.teams.length : Math.max(MIN_TEAMS_TO_START, room.teams.filter(t => t.ownerId).length);
+    const error = validateSettingsFeasibility(settings, room.allPlayers.length, teams);
+    if (error) return { ok: false, error };
+    for (const team of room.teams) {
+      const spent = team.squad.reduce((sum, player) => sum + player.priceLakhs, 0);
+      const reserve = Math.max(0, settings.minSquadSize - team.squad.length) * room.lowestBasePriceLakhs;
+      if (team.retainedPlayerIds.length > settings.retentionsPerTeam || team.overseasCount > settings.maxOverseasSquad ||
+          (team.squad.length > 0 && spent + reserve > settings.purseCr * 100)) {
+        return { ok: false, error: 'These settings conflict with existing retentions for ' + team.name + '.' };
+      }
+    }
+    room.settings = settings;
+    host.nickname = nickname;
+    for (const team of room.teams) {
+      if (team.ownerId === participantId) team.ownerNickname = nickname;
+      team.rtmRemaining = settings.rtmCardsPerTeam;
+      this.recomputeTeamRetentions(room, team);
+    }
+    this.emit(room);
+    return { ok: true };
+  }
+
   private recomputeTeamRetentions(room: RoomRecord, team: PublicTeamState): void {
     const basePurse = room.settings.purseCr * 100;
     let spent = 0;

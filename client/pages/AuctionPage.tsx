@@ -55,6 +55,7 @@ interface AuctionPageProps {
   onStartAccelerated: () => void;
   onToggleWatch: (playerId: string) => void;
   onSendChat: (text: string, isReaction?: boolean) => void;
+  onLeave: () => void;
   onOpenLineup: () => void;
   onPlayWatchAlert: () => void;
   showJump: boolean;
@@ -179,6 +180,7 @@ export function AuctionPage({
   onStartAccelerated,
   onToggleWatch,
   onSendChat,
+  onLeave,
   onOpenLineup,
   onPlayWatchAlert,
   showJump, onToggleJump,
@@ -394,6 +396,10 @@ export function AuctionPage({
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#0f1f36] text-slate-200 hover:border-lime-400 sm:h-10 sm:w-10"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4 text-amber-300" /> : <VolumeX className="h-4 w-4 text-slate-500" />}
+          </button>
+          <button type="button" className="rounded-xl border border-rose-500/50 px-2 text-xs text-rose-200"
+            onClick={() => { if (window.confirm('Leave the auction? You can rejoin your team from the home page.')) onLeave(); }}>
+            Leave
           </button>
           <button
             type="button"

@@ -263,6 +263,7 @@ export function App() {
           onTestVoice={voice.unlockVoice}
           onImportPlayers={auction.importPlayers}
           onToggleRetention={auction.toggleRetention}
+          onEdit={auction.updateRoomSettings}
           onLeave={auction.leaveRoomLocal}
         />
       );
@@ -335,6 +336,7 @@ export function App() {
         onStartAccelerated={auction.startAccelerated}
         onToggleWatch={auction.toggleWatch}
         onSendChat={auction.sendChat}
+        onLeave={() => { auction.leaveAuction(); navigate('home'); }}
         onOpenLineup={() => setLineupOverlayOpen(true)}
         onPlayWatchAlert={sfx.playWatchAlert}
         showJump={showJump}
