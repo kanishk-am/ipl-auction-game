@@ -12,6 +12,19 @@ interface HomePageProps {
   adSlot?: ReactNode;
 }
 
+const HOME_TEAMS = [
+  ['CSK', 'Chennai Supreme Kings', '/logos/chennai.svg'],
+  ['MI', 'Mumbai Icons', '/logos/mumbai.svg'],
+  ['RCB', 'Royal Champions Bengaluru', '/logos/bengaluru.svg'],
+  ['KKR', 'Kolkata King Riders', '/logos/kolkata.svg'],
+  ['SRH', 'Sun Raiders Hyderabad', '/logos/hyderabad.svg'],
+  ['RR', 'Rajasthan Rulers', '/logos/rajasthan.svg'],
+  ['DC', 'Delhi Commanders', '/logos/delhi.svg'],
+  ['PBKS', 'Punjab Brave Kings', '/logos/punjab.svg'],
+  ['GT', 'Gujarat Thunders', '/logos/gujarat.svg'],
+  ['LSG', 'Lucknow Star Gladiators', '/logos/lucknow.svg'],
+];
+
 export function HomePage({ savedSession, onCreate, onJoin, onRejoin, adSlot }: HomePageProps) {
   return (
     <div className="stadium-home mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-8 pt-4 sm:px-6 sm:pt-10">
@@ -72,6 +85,16 @@ export function HomePage({ savedSession, onCreate, onJoin, onRejoin, adSlot }: H
           </div>
         </div>
       </div>
+
+      <section className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-5" aria-label="Teams">
+        {HOME_TEAMS.map(([code, fullName, logo]) => (
+          <div key={code} className="glass-card flex flex-col items-center rounded-2xl p-3 text-center">
+            <img src={logo} alt="" width={56} height={56} />
+            <div className="mt-1 text-sm font-extrabold text-white">{code}</div>
+            <div className="text-[11px] leading-tight text-slate-400">{fullName}</div>
+          </div>
+        ))}
+      </section>
 
       <section className="mt-8 sm:mt-10" aria-labelledby="how-to-play">
         <h2 id="how-to-play" className="font-display text-center text-2xl font-bold uppercase tracking-wide text-slate-200 sm:text-3xl">
