@@ -37,10 +37,8 @@ export function computeBotMaxPrice(
   if (maxSpend < player.basePrice) return 0;
 
   // 1. Realistic 120 Cr IPL auction valuation curve
-  let rating = player.overallRating;
-  if (difficulty !== 'easy') {
-    rating += skillAdjustment(player) * (difficulty === 'hard' ? 0.5 : 0.25);
-  }
+  const skillWeight = difficulty === 'easy' ? 0.15 : difficulty === 'hard' ? 0.5 : 0.25;
+  const rating = player.overallRating + skillAdjustment(player, difficulty) * skillWeight;
   const r = Math.max(55, rating);
   let targetLakhs: number;
   if (r >= 93) targetLakhs = 1500 + (r - 93) * 130; // 15 - 19 Cr
@@ -148,7 +146,9 @@ export function computeBotMaxPrice(
       let qualityLeftInRole = 0;
       for (const qid of remainingQueueIds) {
         const qp = playersById[qid];
-        if (qp && qp.role === player.role && qp.overallRating >= 82) {
+        if (qp && qp.role === player.role && qp.overallRating >= Math.max(82, player.overallRating - 5)
+          && (!player.playerType || qp.playerType === player.playerType)
+          && (qp.origin !== 'overseas' || team.overseasCount < settings.maxOverseasSquad)) {
           qualityLeftInRole++;
         }
       }
