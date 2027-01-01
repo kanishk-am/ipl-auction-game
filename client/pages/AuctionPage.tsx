@@ -190,6 +190,7 @@ export function AuctionPage({
   const [nowMs, setNowMs] = useState(() => Date.now() + clockOffsetMs);
 
   const [showMenu, setShowMenu] = useState(false);
+  const leaveDialog = useRef<HTMLDialogElement>(null);
   const [showSquadDrawer, setShowSquadDrawer] = useState(false);
   const [inspectTeam, setInspectTeam] = useState<PublicTeamState | null>(null);
   const [sideTab, setSideTab] = useState<'feed' | 'upcoming' | 'chat'>('feed');
@@ -397,8 +398,9 @@ export function AuctionPage({
           >
             {soundEnabled ? <Volume2 className="h-4 w-4 text-amber-300" /> : <VolumeX className="h-4 w-4 text-slate-500" />}
           </button>
-          <button type="button" className="rounded-xl border border-rose-500/50 px-2 text-xs text-rose-200"
-            onClick={() => { if (window.confirm('Leave the auction? You can rejoin your team from the home page.')) onLeave(); }}>
+          <button type="button" aria-haspopup="dialog" aria-label="Leave auction"
+            className="min-h-10 rounded-xl border border-rose-400/40 px-3 text-xs font-bold text-rose-200 hover:bg-rose-950"
+            onClick={() => leaveDialog.current?.showModal()}>
             Leave
           </button>
           <button
@@ -419,6 +421,21 @@ export function AuctionPage({
           </button>
         </div>
       </header>
+
+      <dialog ref={leaveDialog} aria-labelledby="leave-title" aria-describedby="leave-detail"
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-slate-700 bg-[#0f1f36] p-6 text-white shadow-2xl backdrop:bg-slate-950/80">
+        <p className="font-mono text-xs tracking-widest text-slate-400">ROOM {room.code}</p>
+        <h2 id="leave-title" className="mt-2 font-display text-2xl font-bold">Leave the auction?</h2>
+        <p id="leave-detail" className="mt-2 text-sm leading-6 text-slate-300">
+          You’ll return to the home page. Choose Rejoin auction there to come back while this room is active.
+        </p>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => leaveDialog.current?.close()}
+            className="min-h-11 rounded-xl bg-lime-400 px-3 text-sm font-bold text-slate-950">Stay here</button>
+          <button type="button" onClick={onLeave}
+            className="min-h-11 rounded-xl border border-rose-400/50 px-3 text-sm font-bold text-rose-200 hover:bg-rose-950">Leave auction</button>
+        </div>
+      </dialog>
 
       {/* Banners */}
       {room.paused && (

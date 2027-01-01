@@ -30,17 +30,21 @@ export function HomePage({ savedSession, onCreate, onJoin, onRejoin, adSlot }: H
     <div className="stadium-home mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-8 pt-4 sm:px-6 sm:pt-10">
       {savedSession && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-lime-400/45 bg-lime-950/40 px-4 py-3 shadow-lg">
-          <div className="text-sm text-lime-100">
-            Active room saved:{' '}
-            <span className="font-mono font-bold tracking-wider text-lime-300">{savedSession.code}</span>
-            {savedSession.nickname ? ` (${savedSession.nickname})` : ''}
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-bold text-white">
+              {savedSession.leftAuction ? 'You left the auction' : 'Your saved auction'}
+            </h2>
+            <p className="mt-1 break-words text-sm text-slate-300">
+              Room <span className="font-mono font-bold tracking-wider text-lime-300">{savedSession.code}</span>
+              {savedSession.nickname && ` · ${savedSession.nickname}`}
+            </p>
           </div>
           <button
             type="button"
             onClick={onRejoin}
-            className="min-h-[44px] rounded-xl bg-lime-400 px-4 py-2 text-sm font-extrabold text-slate-950 transition hover:bg-lime-300 active:scale-[0.98]"
+            className="min-h-[44px] w-full rounded-xl bg-lime-400 px-4 py-2 text-sm font-extrabold text-slate-950 transition hover:bg-lime-300 active:scale-[0.98] sm:w-auto"
           >
-            Rejoin your room
+            Rejoin auction
           </button>
         </div>
       )}
