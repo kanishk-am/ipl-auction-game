@@ -48,6 +48,7 @@ export const teamDefinitionSchema = z.object({
 
 export const roomSettingsSchema = z
   .object({
+    openRoom: z.boolean().optional(),
     purseCr: z.number().int().refine((v) => (PURSE_OPTIONS_CR as readonly number[]).includes(v), {
       message: 'Purse must be 80, 100, 120 or 150 crore.',
     }),

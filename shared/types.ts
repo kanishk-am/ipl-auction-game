@@ -38,6 +38,7 @@ export interface TeamDefinition {
 }
 
 export interface RoomSettings {
+  openRoom?: boolean;
   purseCr: number;
   minSquadSize: number;
   maxSquadSize: number;

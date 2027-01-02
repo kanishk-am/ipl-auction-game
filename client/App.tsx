@@ -228,8 +228,8 @@ export function App() {
           <JoinRoomPage
             initialCode={joinCodePrefill}
             onBack={() => navigate('home')}
-            onSubmit={async (code, nickname) => {
-              const res = await auction.joinRoom(code, nickname);
+            onSubmit={async (code, nickname, match) => {
+              const res = await auction.joinRoom(code, nickname, match);
               return res;
             }}
           />

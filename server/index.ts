@@ -118,6 +118,16 @@ app.use('/api', (_req, res, next) => {
 });
 
 // Health check endpoint
+function openRooms() {
+  return [...store.values()].filter(room => room.settings.openRoom && room.phase === 'lobby' &&
+    room.participants.size < room.teams.length && [...room.participants.values()].some(p => p.isHost && p.connected));
+}
+
+app.get('/api/rooms', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(openRooms().map(room => ({ code: room.code, players: room.participants.size, capacity: room.teams.length })));
+});
+
 app.get('/health', (_req, res) => {
   res.status(200).json({
     ok: true,
@@ -325,7 +335,15 @@ io.on('connection', (socket) => {
         safeAck(cb, { ok: false, error: 'Too many join attempts. Please wait a moment.' });
         return;
       }
-      const parsed = joinRoomPayloadSchema.safeParse(raw);
+      let payload = raw;
+      if (raw?.match === 'random' || raw?.match === 'open') {
+        const available = openRooms();
+        const room = raw.match === 'open' ? available.find(room => room.code === raw.code)
+          : available[Math.floor(Math.random() * available.length)];
+        if (!room) return safeAck(cb, { ok: false, error: 'No open lobby available. Try again shortly.' });
+        payload = { ...raw, code: room.code };
+      }
+      const parsed = joinRoomPayloadSchema.safeParse(payload);
       if (!parsed.success) {
         safeAck(cb, { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid join details.' });
         return;

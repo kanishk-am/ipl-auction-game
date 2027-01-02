@@ -85,6 +85,11 @@ export function CreateRoomPage({ onBack, onSubmit, initial }: CreateRoomPageProp
         </p>
 
         <form onSubmit={handleSubmit} className="room-form mt-6 space-y-5">
+          <label className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-700 bg-[#091628] px-4 py-3 text-white">
+            <input type="checkbox" checked={!!settings.openRoom} className="accent-lime-400"
+              onChange={e => setSettings({ ...settings, openRoom: e.target.checked })} />
+            <span>Open room <small className="block text-slate-400">Let other managers find and join this lobby.</small></span>
+          </label>
           <div>
             <label htmlFor="host-nickname" className="mb-1.5 block text-sm font-semibold text-slate-200">
               Your Nickname

@@ -170,12 +170,12 @@ export function useAuctionSocket() {
   );
 
   const joinRoom = useCallback(
-    async (code: string, nickname: string) => {
+    async (code: string, nickname: string, match?: string) => {
       const existing = loadSavedSession();
       const token = existing && existing.code.toUpperCase() === code.toUpperCase() ? existing.token : undefined;
       const res = await emitWithAck<{ code: string; token: string; participantId: string; snapshot: RoomSnapshotPayload }>(
         'room:join',
-        { code: code.toUpperCase(), nickname, token },
+        { code: code.toUpperCase(), nickname, token, match },
       );
       if (res.ok && res.data) {
         const session = { code: res.data.code, token: res.data.token, nickname };
