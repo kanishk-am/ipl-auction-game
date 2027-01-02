@@ -15,6 +15,7 @@ import { AuctionPage } from './pages/AuctionPage.js';
 import { ContactPage } from './pages/ContactPage.js';
 import { CreateRoomPage } from './pages/CreateRoomPage.js';
 import { HomePage } from './pages/HomePage.js';
+import { InstallButton } from './components/InstallButton.js';
 import { HowToPlayPage } from './pages/HowToPlayPage.js';
 import { JoinRoomPage } from './pages/JoinRoomPage.js';
 import { LineupBoardPage } from './pages/LineupBoardPage.js';
@@ -390,6 +391,7 @@ export function App() {
             </a>
             <nav aria-label="Main navigation">
               <button onClick={() => navigate('how-to-play')} aria-current={view === 'how-to-play' ? 'page' : undefined}>How to play</button>
+              <InstallButton />
               <button onClick={() => navigate('join')} aria-current={view === 'join' ? 'page' : undefined}>Enter with code ↗</button>
             </nav>
           </header>

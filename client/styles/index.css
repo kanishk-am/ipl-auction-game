@@ -326,7 +326,7 @@ body { background-color: #132520; }
 .club-masthead { padding: 10px max(4vw, calc((100vw - 1100px) / 2)); border-bottom: 3px solid #ae8650; gap: 10px; }
 .club-brand { display: inline-flex; align-items: center; gap: 9px; font: bold 21px Georgia, serif; }
 .club-brand span { display: grid; place-items: center; width: 31px; height: 34px; background: #803e31; color: #fff6df; border-radius: 2px 2px 12px 12px; }
-.club-masthead nav { display: flex; gap: clamp(8px, 2vw, 28px); }
+.club-masthead nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: clamp(8px, 2vw, 28px); }
 .club-masthead button { min-height: 40px; font-size: 13px; font-weight: 650; }
 .club-masthead button:hover, .club-masthead [aria-current] { text-decoration: underline; text-underline-offset: 5px; }
 :focus-visible { outline: 3px solid #d99437; outline-offset: 3px; }
